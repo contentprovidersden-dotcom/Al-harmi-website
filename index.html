@@ -27,15 +27,18 @@ model-viewer{width:100%;height:340px;--poster-color:transparent;cursor:grab}
 <section><h2 data-ar="قطع الغيار">Our parts</h2><p data-ar="اسحب للتدوير">Swipe to spin</p><div class="stage"><div class="ring"></div></div>
 <button id="p">‹</button><button id="n">›</button>
 </section>
-<section id="parts3d"><div class="soon"><span data-ar="صور ثلاثية الأبعاد لقطع السيارات قريباً!">3D photos for car parts coming soon!</span></div></section>
 <section id="ask"><h2 data-ar="استفسر عن قطعة">Ask for a part</h2>
 <input id="nm" data-ar="الاسم" placeholder="Your name">
 <input id="ph" type="tel" data-ar="رقم الهاتف" placeholder="Phone number">
-<input id="car" data-ar="نوع السيارة والموديل والسنة" placeholder="Car make, model and year">
-<textarea id="msg" rows="3" data-ar="القطعة المطلوبة" placeholder="Part you need"></textarea>
+<input id="msg" data-ar="اسم القطعة المطلوبة" placeholder="Part name" aria-label="Part name">
+<input id="car" data-ar="نوع السيارة (مثال: تويوتا)" placeholder="Car make (e.g. Toyota)" aria-label="Car make (e.g. Toyota)">
+<input id="model" data-ar="الموديل (مثال: كامري)" placeholder="Model (e.g. Camry)" aria-label="Model (e.g. Camry)">
+<input id="year" data-ar="سنة الصنع" placeholder="Year" aria-label="Year">
+<input id="vin" data-ar="رقم الشاصي" placeholder="Chassis number" aria-label="Chassis number">
+<textarea id="note2" rows="3" data-ar="ملاحظات (اختياري)" placeholder="Note (optional)"></textarea>
 <button id="mail" data-ar="أرسل بالبريد">Send by email</button>
 <a class="b" id="wa" target="_blank" rel="noopener" data-ar="أرسل بواتساب">Send on WhatsApp</a>
-<button id="imo" data-ar="نسخ رقم imo">Copy imo number</button><p id="note" role="status"></p></section>
+<button id="imo" data-ar="أرسل عبر imo">Send on imo</button><p id="note" role="status"></p></section>
 <footer><h2>الحرمي<br>AL HARMI</h2><p data-ar="لقطع غيار السيارات، الدوحة - قطر">Car Spare Parts, Doha - Qatar</p><p>Ehtesham / Nayab<br><a class="b" dir="ltr" href="tel:+97433311984">+974 3331 1984</a></p></footer>
 <script>
 const WHATSAPP="97433311984",IMO="+974 3331 1984";
@@ -48,19 +51,27 @@ function cards(){ring.innerHTML=parts.map((p,i)=>`<div class="c" style="transfor
 let cur=-1;function spin(){ring.style.transform=`translateZ(-${R}px) rotateY(${a}deg)`;const i=((Math.round(-a/STEP)%N)+N)%N;}
 $("#p").onclick=()=>{a+=STEP;spin()};$("#n").onclick=()=>{a-=STEP;spin()};
 const st=$(".stage");st.onpointerdown=e=>x=e.clientX;st.onpointermove=e=>{if(x!==null){a+=(e.clientX-x)*.5;x=e.clientX;spin()}};onpointerup=onpointercancel=()=>x=null;
-function links(){const t=encodeURIComponent(["nm","ph","car","msg"].map(i=>$("#"+i).value).filter(Boolean).join("\n"));$("#wa").href=`https://wa.me/${WHATSAPP}?text=${t}`}
+const IDS=["nm","ph","msg","car","model","year","vin","note2"];
+const val=i=>$("#"+i).value.trim();
+function details(){const L=[["nm","Name","الاسم"],["ph","Phone","الهاتف"],["msg","Part","القطعة"],["car","Car make","نوع السيارة"],["model","Model","الموديل"],["year","Year","السنة"],["vin","Chassis no.","رقم الشاصي"],["note2","Note","ملاحظات"]];
+return L.filter(l=>val(l[0])).map(l=>(ar?l[2]:l[1])+": "+val(l[0])).join("\n")}
+function links(){$("#wa").href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent((ar?"استفسار عن قطعة غيار":"Car part enquiry")+"\n"+details())}`}
 $("#ask").oninput=links;
+$("#wa").onclick=e=>{if(!val("msg")||!val("car")){e.preventDefault();$("#note").textContent=ar?"أدخل اسم القطعة ونوع السيارة.":"Enter the part name and car make."}else{links();$("#note").textContent=ar?"اضغط إرسال في واتساب لإتمام الاستفسار.":"Press send in WhatsApp to finish your enquiry."}};
 $("#mail").onclick=async()=>{const v=i=>$("#"+i).value.trim(),say=(e,r)=>$("#note").textContent=ar?r:e,btn=$("#mail");
 if(!v("ph")||!v("msg"))return say("Enter your phone number and the part you need.","أدخل رقم هاتفك والقطعة المطلوبة.");
 btn.disabled=true;say("Sending…","جارٍ الإرسال…");
-try{const res=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:"9fedab06-5fde-4398-8495-ebed05810a67",subject:"Al Harmi parts enquiry",from_name:"Al Harmi website",name:v("nm"),phone:v("ph"),car:v("car"),message:v("msg")})});
+try{const res=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:"9fedab06-5fde-4398-8495-ebed05810a67",subject:"Al Harmi parts enquiry",from_name:"Al Harmi website",name:v("nm"),phone:v("ph"),car:[v("car"),v("model"),v("year")].join(" "),message:details()})});
 if(!(await res.json()).success)throw 0;
-["nm","ph","car","msg"].forEach(i=>$("#"+i).value="");links();say("Enquiry sent. We will contact you.","تم إرسال استفسارك. سنتواصل معك.")}
+IDS.forEach(i=>$("#"+i).value="");links();say("Enquiry sent. We will contact you.","تم إرسال استفسارك. سنتواصل معك.")}
 catch(e){say("Not sent. Please use WhatsApp or call us.","لم يتم الإرسال. يرجى استخدام واتساب أو الاتصال بنا.")}
 btn.disabled=false};
-$("#imo").onclick=()=>{navigator.clipboard?.writeText(IMO).catch(()=>{});$("#note").textContent="imo: "+IMO};
+$("#imo").onclick=async()=>{const say=(e,r)=>$("#note").textContent=ar?r:e;
+if(!val("msg")||!val("car"))return say("Enter the part name and car make.","أدخل اسم القطعة ونوع السيارة.");
+try{await navigator.clipboard.writeText(details());say(`Enquiry copied. Open imo, choose ${IMO}, paste and send.`,`تم نسخ الاستفسار. افتح imo واختر \u2066${IMO}\u2069 ثم الصق وأرسل.`)}
+catch(e){say(`Open imo and send your part details to ${IMO}.`,`افتح imo وأرسل تفاصيل القطعة إلى \u2066${IMO}\u2069.`)}};
 $("#lang").onclick=()=>{ar=!ar;document.documentElement.dir=ar?"rtl":"ltr";document.documentElement.lang=ar?"ar":"en";
-document.querySelectorAll("[data-ar]").forEach(e=>{const k=e.placeholder!==undefined?"placeholder":"textContent";e.dataset.en??=e[k];e[k]=ar?e.dataset.ar:e.dataset.en});$("#lang").textContent=ar?"English":"العربية";cards();cur=-1;spin()};
+document.querySelectorAll("[data-ar]").forEach(e=>{const k=e.placeholder!==undefined?"placeholder":"textContent";e.dataset.en??=e[k];e[k]=ar?e.dataset.ar:e.dataset.en});$("#lang").textContent=ar?"English":"العربية";cards();cur=-1;spin();links()};
 const c=$("canvas"),g=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 function draw(t){const w=c.width=innerWidth,h=c.height=innerHeight;["#e4002b","#0077ff","#00a86b","#ff9500","#8a2be2"].forEach((col,i)=>{g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let y=0;y<=h+20;y+=20)g.lineTo(w*(i+.5)/5+Math.sin(y/140+t/1500+i)*70,y);g.stroke()});if(!still)requestAnimationFrame(draw)}
 cards();spin();links();draw(0);
