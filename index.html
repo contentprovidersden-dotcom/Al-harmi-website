@@ -24,7 +24,7 @@ model-viewer{width:100%;height:340px;--poster-color:transparent;cursor:grab}
 <h1 data-ar="قطع غيار للسيارات اليابانية والأمريكية">Parts for Japanese and American cars</h1>
 <p data-ar="لسيارات الأجرة اليابانية وسيارات الطرق.">For Japanese taxis and everyday road cars.</p>
 <a class="b" href="#ask" data-ar="اطلب قطعة">Ask for a part</a></header>
-<section><h2 data-ar="قطع الغيار">Our parts</h2><p data-ar="اسحب للتدوير">Swipe to spin</p><div class="stage"><div class="ring"></div></div>
+<section><h2 data-ar="قطع الغيار">Our parts</h2><p data-ar="اسحب للتدوير. اضغط على الصورة لتكبيرها">Swipe to spin. Click a picture to enlarge it.</p><div class="stage"><div class="ring"></div></div>
 <button id="p">‹</button><button id="n">›</button>
 </section>
 <section id="ask"><h2 data-ar="استفسر عن قطعة">Ask for a part</h2>
@@ -75,4 +75,18 @@ document.querySelectorAll("[data-ar]").forEach(e=>{const k=e.placeholder!==undef
 const c=$("canvas"),g=c.getContext("2d");
 function draw(t){const w=c.width=innerWidth,h=c.height=innerHeight;["#e4002b","#0077ff","#00a86b","#ff9500","#8a2be2"].forEach((col,i)=>{g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let y=0;y<=h+20;y+=20)g.lineTo(w*(i+.5)/5+Math.sin(y/140+t/1500+i)*70,y);g.stroke()});requestAnimationFrame(draw)}
 cards();spin();links();draw(0);
+// AUTO SPIN, pause on hover, click a photo to enlarge
+const big=document.createElement("dialog");big.style.cssText="padding:10px;border:3px solid var(--gold);border-radius:12px;background:#000;color:#e8c878;width:min(92vw,720px);text-align:center";
+big.innerHTML='<img alt="" style="max-width:100%;max-height:70vh;object-fit:contain"><p></p><button></button>';document.body.append(big);
+let hover=false,moved=0,px=0,last=0,hit=null;
+st.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")hover=true});st.addEventListener("pointerleave",()=>hover=false);
+st.addEventListener("pointerdown",e=>{moved=0;px=e.clientX;hit=e.target.closest(".c")});
+st.addEventListener("pointermove",e=>{if(x!==null)moved=Math.max(moved,Math.abs(e.clientX-px))});
+st.addEventListener("pointerup",()=>{const img=hit&&hit.querySelector("img");if(!img||moved>8)return;
+big.querySelector("img").src=img.src;big.querySelector("p").textContent=img.alt;big.querySelector("button").textContent=ar?"إغلاق":"Close";big.showModal()});
+big.onclick=e=>{if(e.target===big||e.target.tagName==="BUTTON")big.close()};
+ring.addEventListener("dragstart",e=>e.preventDefault());
+function auto(t){const dt=Math.min(t-last,50);last=t;if(!hover&&x===null&&!big.open){a-=dt*.012;spin()}requestAnimationFrame(auto)}
+requestAnimationFrame(auto);
+
 </script></body></html>
