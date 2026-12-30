@@ -72,7 +72,7 @@ try{await navigator.clipboard.writeText(details());say(`Enquiry copied. Open imo
 catch(e){say(`Open imo and send your part details to ${IMO}.`,`افتح imo وأرسل تفاصيل القطعة إلى \u2066${IMO}\u2069.`)}};
 $("#lang").onclick=()=>{ar=!ar;document.documentElement.dir=ar?"rtl":"ltr";document.documentElement.lang=ar?"ar":"en";
 document.querySelectorAll("[data-ar]").forEach(e=>{const k=e.placeholder!==undefined?"placeholder":"textContent";e.dataset.en??=e[k];e[k]=ar?e.dataset.ar:e.dataset.en});$("#lang").textContent=ar?"English":"العربية";cards();cur=-1;spin();links()};
-const c=$("canvas"),g=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-function draw(t){const w=c.width=innerWidth,h=c.height=innerHeight;["#e4002b","#0077ff","#00a86b","#ff9500","#8a2be2"].forEach((col,i)=>{g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let y=0;y<=h+20;y+=20)g.lineTo(w*(i+.5)/5+Math.sin(y/140+t/1500+i)*70,y);g.stroke()});if(!still)requestAnimationFrame(draw)}
+const c=$("canvas"),g=c.getContext("2d");
+function draw(t){const w=c.width=innerWidth,h=c.height=innerHeight;["#e4002b","#0077ff","#00a86b","#ff9500","#8a2be2"].forEach((col,i)=>{g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let y=0;y<=h+20;y+=20)g.lineTo(w*(i+.5)/5+Math.sin(y/140+t/1500+i)*70,y);g.stroke()});requestAnimationFrame(draw)}
 cards();spin();links();draw(0);
 </script></body></html>
